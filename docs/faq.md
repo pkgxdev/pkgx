@@ -83,7 +83,7 @@ like `brew` so you can just browse them with a file browser.
 ## A pkg I was expecting is not available
 
 Open source is ever moving and somebody needs to keep up with it. You may need
-to contribute to the [pantry](pantry.md).
+to contribute to the [pantry](pkging/pantry.md).
 
 ## Where do you put pkgs?
 
@@ -117,7 +117,7 @@ platforms is expertise. Will you help? [Let’s talk].
 
 ## How do I add my package to pkgx?
 
-You need to add to the [pantry](pantry.md).
+You need to add to the [pantry](pkging/pantry.md).
 
 {% hint style="info" %}
 Eventually we will support describing how to build or
