@@ -250,6 +250,6 @@ pkgx +foo -- man foo
 
 ## I have another question
 
-[Support](support.md)
+[Ask a question in pkgx Discussions](https://github.com/orgs/pkgxdev/discussions)
 
 [`mash`](https://mash/pkgx.sh)
