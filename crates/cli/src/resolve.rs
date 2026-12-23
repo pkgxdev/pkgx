@@ -54,7 +54,12 @@ pub async fn resolve(
             Err(WhichError::CmdNotFound(cmd)) => {
                 if !did_sync {
                     spinner.set_message(&format!("{} not found, syncing…", cmd));
-                    sync::update(config, conn).await?; // cmd not found ∴ sync in case it is new
+                    // cmd not found ∴ sync in case it is new. If that fails (eg. offline)
+                    // say so, but the answer is still that the command isn’t found
+                    if let Err(err) = sync::update(config, conn).await {
+                        spinner.finish_and_clear();
+                        eprintln!("pkgx: sync failed: {err}");
+                    }
                     spinner.set_message("resolving pkg graph…");
                     which(&cmd, conn, &pkgs).await
                 } else {

@@ -84,3 +84,31 @@ async fn test_sync_flag_downloads_over_an_existing_pantry() {
         .await
         .is_err());
 }
+
+#[tokio::test]
+async fn test_failed_implicit_sync_still_reports_command_not_found() {
+    let _lock = ENV_MUTEX.lock().unwrap();
+    std::env::remove_var("PKGX_PANTRY_DIR");
+    let tmp = TempDir::new().unwrap();
+    let pantry_dir = tmp.path().join("pantry");
+    std::fs::create_dir_all(pantry_dir.join("projects")).unwrap();
+    let db_file = tmp.path().join("pantry.2.db");
+
+    let config = test_config(&pantry_dir, &db_file);
+    let mut conn = Connection::open(&db_file).unwrap();
+    sync::ensure(&config, &mut conn).await.unwrap();
+
+    let err = crate::resolve::resolve(
+        &mut ["no-such-command".to_string()],
+        &[],
+        true,
+        &config,
+        &mut conn,
+        false,
+        &mut crate::spinner::Spinner::new(false, true),
+    )
+    .await
+    .unwrap_err()
+    .to_string();
+    assert!(err.contains("cmd not found"), "got: {err}");
+}
