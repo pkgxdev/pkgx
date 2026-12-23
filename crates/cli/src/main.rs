@@ -90,13 +90,10 @@ async fn setup(
 
     let mut spinner = Spinner::new(flags.quiet, flags.silent);
 
-    let did_sync = if flags.sync || sync::should(&config)? {
+    if flags.sync || sync::should(&config)? {
         spinner.set_message("syncing pkg-db…");
-        sync::ensure(&config, &mut conn).await?;
-        true
-    } else {
-        false
-    };
+    }
+    let did_sync = sync_if_needed(flags.sync, &config, &mut conn).await?;
 
     Ok((conn, did_sync, config, spinner))
 }
@@ -110,4 +107,20 @@ fn get_version_string(json: bool) -> String {
             env!("CARGO_PKG_VERSION")
         )
     }
+}
+
+// `--sync` must download a new pantry; otherwise we only fill in what's missing
+async fn sync_if_needed(
+    requested: bool,
+    config: &Config,
+    conn: &mut rusqlite::Connection,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    if requested {
+        sync::update(config, conn).await?;
+    } else if sync::should(config)? {
+        sync::ensure(config, conn).await?;
+    } else {
+        return Ok(false);
+    }
+    Ok(true)
 }
