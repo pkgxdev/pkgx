@@ -31,6 +31,14 @@ impl Spinner {
         }
     }
 
+    /// print a warning, unless `--silent`
+    pub fn warn(&self, msg: &str) {
+        self.finish_and_clear();
+        if !self.silent {
+            eprintln!("{msg}");
+        }
+    }
+
     pub fn finish_and_clear(&self) {
         if let Some(bar) = &self.bar {
             bar.finish_and_clear();

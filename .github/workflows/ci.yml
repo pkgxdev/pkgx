@@ -137,6 +137,15 @@ jobs:
       - run: "! pkgx flubber-flubbles" # cmd not found machinery
       - run: "! pkgx --sync flubber-flubbles" # cmd not found machinery separate if branch
 
+      # offline, the failed sync is a warning, and --silent means no warning
+      - run: |
+          export HTTPS_PROXY=http://127.0.0.1:9
+          pkgx flubber-flubbles 2>err.txt && exit 1
+          grep 'sync failed' err.txt
+          pkgx --silent flubber-flubbles 2>err.txt && exit 1
+          grep 'cmd not found\|CmdNotFound' err.txt
+          ! grep 'sync failed' err.txt
+
       # create a fork bomb, but since it’s via pkgx we prevent it
       - run: |
           echo '#!/bin/sh' > foo
