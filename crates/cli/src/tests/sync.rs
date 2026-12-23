@@ -62,3 +62,25 @@ async fn test_update_with_pantry_dir_errors_when_projects_missing() {
         "error should mention missing projects/, got: {err}"
     );
 }
+
+// `dist_url` is unreachable, so an error means a download was attempted
+#[tokio::test]
+async fn test_sync_flag_downloads_over_an_existing_pantry() {
+    let _lock = ENV_MUTEX.lock().unwrap();
+    std::env::remove_var("PKGX_PANTRY_DIR");
+    let tmp = TempDir::new().unwrap();
+    let pantry_dir = tmp.path().join("pantry");
+    std::fs::create_dir_all(pantry_dir.join("projects")).unwrap();
+    let db_file = tmp.path().join("pantry.2.db");
+
+    let config = test_config(&pantry_dir, &db_file);
+    let mut conn = Connection::open(&db_file).unwrap();
+
+    // without the flag an existing pantry is only indexed
+    assert!(crate::sync_if_needed(false, &config, &mut conn)
+        .await
+        .is_ok());
+    assert!(crate::sync_if_needed(true, &config, &mut conn)
+        .await
+        .is_err());
+}
